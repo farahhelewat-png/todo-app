@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>قائمة مهامي</title>
+  <style>
+body {
+    font-family: sans-serif;
+    background: #f3f4f6;
+    color: #111;
+    max-width: 520px;
+    margin: 40px auto;
+    padding: 16px;
+}
+.box {
+    background: #fff;
+    padding:20px;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px #0001;
+}
+.sub {
+    color: #6b7280;
+    font-size: 14px;
+    margin: 0 0 14px;
+}
+form{
+    display: flex;
+    gap: 8px;
+}
+input{
+    flex:1;
+    padding:10px;
+    border:1px solid #d1d5db;
+    border-radius:8px
+}
+    button{
+        padding:10px 14px;
+        border:0;
+        border-radius:8px;
+        background:#2563eb;
+        color:#fff;
+        cursor:pointer
+    }
+    .tabs{
+        display:flex;
+        gap:6;
+        margin: 14px 0
+    }
+    .tabs button {
+        background: #e5e7eb;
+        color: #111;
+    }
+    .tabs [
+        aria-pressed="true"]
+        {background:#111;
+            color:#fff
+    }       
+            ul{
+                list-style:none;
+                padding:0;
+                margin:0
+    }  
+         li{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            padding:9px;
+            border-bottom:1px solid #eee
+        } 
+            li.done span{
+                text-decoration:line-through;
+                color:#9ca3af
+            }
+             .del{
+                margin-right:auto;
+                background:#ef4444;
+                padding:5px 9px
+            }
+            .foot {
+               display:flex;
+               justify-content:space-between;
+               align-items:center;
+               margin-top:14px;
+               font-size:14px 
+            }              
+            .cls {
+                background: #dc2626;
+
+            }
+            .js-only {
+                display: none;
+                
+            }
+            html.js-only {
+                display: inline-flex;
+            }
+            </style>
+            </head>
+            <body>
+                <div class="box">
+                    <h2>قائمة مهامي</h2>
+                    <p class="sub">كن منظماً ومنتجاً</p>
+                    <form id="todoForm">
+                        <input id="taskInpur"
+                        placeholder="ما المهمة التي تريد إنجازها" required>
+                        <button type="submit"> إضافة</button>
+
+                    </form>
+                    <div id="tabs" class="tabs" role="group">
+                        <button type="button" data-filter="all" aria-pressed="true">الكل</button>
+                        <button type="button" data-filter="active" aria-pressed="false">النشطة</button>
+                        <button type="button" data-filter="done" aria-pressed="false">المكتملة</button>
+
+                    </div>
+                    <ul id="list" aria-live="polite"></ul>
+                    <div class="foot">
+                        <span id="count">المهام المتبقية 0 </span>
+                        <button id="clearDone" type="button" class="clr js-only">حذف المكتملة</button>
+                    </div>
+                 </div>
+                 <script>
+                    const root = document.documentElement, KEY ="todo_tasks_v1";
+                    root.classList.add("js");
+                    
+                    const form = document.getElementById("todoForm");
+                    const input = document.getElementById("taskInput");
+                    const list = document.getElementById("list");
+                    const tabs = document.getElementById("tabs");
+                    const countEl = document.getElementById("count");
+                    const clearBtn = document.getElementById("clearDone");
+                     let tasks =    JSON.parse(localStorage.getItem(KEY) || "[]");
+                     let filter = "all";
+                     const save = () => localStorage.setItem(KEY, JSON.stringify(tasks));
+                    const emptyMsg = document.createElement("li");
+                    emptyMsg.textContent = "لا توجد مهام بعد. أضف مهمة من الأعلى";
+                    emptyMsg.style.color = "#6b7280";
+                    function render () {
+                        const visible =tasks.filter(t =>filter === "all" ? true: filter ==="done" ?t.done : !t.done);
+                        list.replaceChild();
+                        if (!visible.length) { list.append(emptyMsg);
+
+                        }
+                        visible.forEach(t =>{
+                            const li= document.createElement("li");
+                            li.dataset.id = t.id;
+                            if (t.done) li.classList.add("done");
+                            li.innerHTML = `<input type="checkbox" ${t.done ? "checked" : ""}><span>${t.text}</span><button type="button" class="del">حذف</button>`;
+                            list.append(li);
+                              });
+                            const left = tasks.filter(t => !t.done).length;
+                            countEl.textContent = `${left} المهام المتبقية .`;
+                            save();
+                         }
+
+                         form.addEventListener("submit", e => {
+                        e.preventDefault();
+                         const text = input.value.trim();
+                         if (!text) return;
+                         tasks.unshift({ id: Date.now(), text, done: false });
+                        input.value = "";
+                          render();
+                            });
+                        tabs.addEventListener("click", e => {
+                        const btn = e.target.closest("button[data-filter]");
+                        if (!btn) return;
+                        filter = btn.dataset.filter;
+                        tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+                        render();
+                        });
+                                list.addEventLisstener("click",e=>{
+                                    const btn = e.target.closest(".del");
+                                    if (!btn) return;
+                                    const id = btn.closest("li[data-id]").dataset.id;
+                                    tasks =tasks.filter(t =>String(t.id) !==id);  
+                                    render();
+                        });
+                       clearBtn.addEventListener("click",() => {
+                        tasks=tasks.filter(t=> !t.done);
+                        render ();
+                       });
+                       render();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
