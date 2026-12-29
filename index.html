@@ -43,7 +43,7 @@ input{
     }
     .tabs{
         display:flex;
-        gap:6;
+        gap:6px;
         margin: 14px 0
     }
     .tabs button {
@@ -83,7 +83,7 @@ input{
                margin-top:14px;
                font-size:14px 
             }              
-            .cls {
+            .clr {
                 background: #dc2626;
 
             }
@@ -91,7 +91,7 @@ input{
                 display: none;
                 
             }
-            html.js-only {
+            html.js .js-only {
                 display: inline-flex;
             }
             </style>
@@ -101,7 +101,7 @@ input{
                     <h2>قائمة مهامي</h2>
                     <p class="sub">كن منظماً ومنتجاً</p>
                     <form id="todoForm">
-                        <input id="taskInpur"
+                        <input id="taskInput"
                         placeholder="ما المهمة التي تريد إنجازها" required>
                         <button type="submit"> إضافة</button>
 
@@ -130,13 +130,15 @@ input{
                     const clearBtn = document.getElementById("clearDone");
                      let tasks =    JSON.parse(localStorage.getItem(KEY) || "[]");
                      let filter = "all";
+
                      const save = () => localStorage.setItem(KEY, JSON.stringify(tasks));
                     const emptyMsg = document.createElement("li");
                     emptyMsg.textContent = "لا توجد مهام بعد. أضف مهمة من الأعلى";
                     emptyMsg.style.color = "#6b7280";
+                 
                     function render () {
                         const visible =tasks.filter(t =>filter === "all" ? true: filter ==="done" ?t.done : !t.done);
-                        list.replaceChild();
+                        list.replaceChildren();
                         if (!visible.length) { list.append(emptyMsg);
 
                         }
@@ -144,9 +146,12 @@ input{
                             const li= document.createElement("li");
                             li.dataset.id = t.id;
                             if (t.done) li.classList.add("done");
-                            li.innerHTML = `<input type="checkbox" ${t.done ? "checked" : ""}><span>${t.text}</span><button type="button" class="del">حذف</button>`;
+                            li.innerHTML = `<input type="checkbox" ${t.done ? "checked" : ""}>
+                            <span>${t.text}</span>
+                            <button type="button" class="del">حذف</button>`;
                             list.append(li);
                               });
+
                             const left = tasks.filter(t => !t.done).length;
                             countEl.textContent = `${left} المهام المتبقية .`;
                             save();
@@ -167,17 +172,25 @@ input{
                         tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
                         render();
                         });
-                                list.addEventLisstener("click",e=>{
-                                    const btn = e.target.closest(".del");
-                                    if (!btn) return;
-                                    const id = btn.closest("li[data-id]").dataset.id;
-                                    tasks =tasks.filter(t =>String(t.id) !==id);  
-                                    render();
+
+                        list.addEventListener("change", e => {
+                         const li = e.target.closest("li[data-id]");
+                        if (!li || e.target.type !== "checkbox") return;
+                        const item = tasks.find(t => String(t.id) === li.dataset.id);
+                        if (item) { item.done = e.target.checked; render(); }
                         });
+                                    list.addEventListener("click",e=>{
+                                        const btn = e.target.closest(".del");
+                                        if (!btn) return;
+                                        const id = btn.closest("li[data-id]").dataset.id;
+                                        tasks =tasks.filter(t =>String(t.id) !==id);  
+                                        render();
+                            });
                        clearBtn.addEventListener("click",() => {
                         tasks=tasks.filter(t=> !t.done);
                         render ();
                        });
+                    
                        render();
 </script>
 </body>
